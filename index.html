@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MathLab</title>
+    <meta
+      name="description"
+      content="Интерактивная лаборатория квадратичных функций: несколько парабол, настройка стилей, панорамирование и масштабирование графика."
+    />
+    <meta name="theme-color" content="#10251e" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310251e'/%3E%3Cpath d='M13 17c8 34 30 34 38 0' fill='none' stroke='%23c9f078' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='42' r='4' fill='%23e67745'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#graphStage">Перейти к графику</a>
+
+    <header class="topbar">
+      <a
+        class="brand"
+        href="#"
+        aria-label="MathLab — на главную"
+      >
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path
+              d="M8 11c7 28 25 28 32 0"
+              stroke="currentColor"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <circle cx="24" cy="30.5" r="3.2" fill="#e67745" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>MathLab</strong>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <a
+          class="topbar-button"
+          href="https://github.com/allevalion/MathLab"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub репозиторий проекта"
+        >
+          <svg
+            width="45"
+            height="45"
+            viewBox="0 0 98 96"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"
+              fill="currentColor"
+            ></path>
+          </svg>
+        </a>
+
+        <button class="topbar-button" id="resetAll" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M4 8a6 6 0 1 1 .6 4.7M4 3v5h5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Сбросить
+        </button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Панель управления">
+        <div class="sidebar-scroll">
+          <section
+            class="sidebar-section functions-section"
+            aria-labelledby="functions-title"
+          >
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Выражения</p>
+                <h1 id="functions-title">Параболы</h1>
+              </div>
+              <button class="add-button" id="addFunction" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path
+                    d="M10 4v12M4 10h12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                Добавить
+              </button>
+            </div>
+
+            <div class="function-list" id="functionList"></div>
+            <p class="sidebar-hint">
+              Выберите карточку, чтобы настроить функцию. Цвет и линия
+              применяются к выбранной параболе.
+            </p>
+          </section>
+
+          <section
+            class="sidebar-section selected-section"
+            id="selectedSection"
+            aria-labelledby="selected-title"
+          >
+            <div class="section-heading compact">
+              <div>
+                <p class="section-kicker">Выбранная функция</p>
+                <h2 id="selected-title">Свойства</h2>
+              </div>
+              <span class="selected-status" id="selectedStatus"
+                >ветви вверх</span
+              >
+            </div>
+
+            <div class="selected-formula" id="selectedFormula">
+              y = 2x² − 4x − 6
+            </div>
+
+            <div
+              class="coefficient-editor"
+              aria-label="Коэффициенты выбранной функции"
+            >
+              <label class="coefficient-field">
+                <span>a</span>
+                <input
+                  id="coefA"
+                  type="number"
+                  step="0.1"
+                  value="2"
+                  inputmode="decimal"
+                  aria-label="Коэффициент a"
+                />
+              </label>
+              <label class="coefficient-field">
+                <span>b</span>
+                <input
+                  id="coefB"
+                  type="number"
+                  step="0.1"
+                  value="-4"
+                  inputmode="decimal"
+                  aria-label="Коэффициент b"
+                />
+              </label>
+              <label class="coefficient-field">
+                <span>c</span>
+                <input
+                  id="coefC"
+                  type="number"
+                  step="0.1"
+                  value="-6"
+                  inputmode="decimal"
+                  aria-label="Коэффициент c"
+                />
+              </label>
+              <p
+                class="coefficient-error"
+                id="coefficientError"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </div>
+
+            <div class="property-grid">
+              <div class="property">
+                <span>Вершина</span>
+                <strong id="vertexValue">(1; −8)</strong>
+              </div>
+              <div class="property">
+                <span>Ось симметрии</span>
+                <strong id="axisValue">x = 1</strong>
+              </div>
+              <div class="property">
+                <span>Дискриминант</span>
+                <strong id="discValue">64</strong>
+              </div>
+              <div class="property">
+                <span>Пересечение с Oy</span>
+                <strong id="yIntercept">(0; −6)</strong>
+              </div>
+              <div class="property property-wide">
+                <span>Корни</span>
+                <strong id="rootsValue">x₁ = −1; x₂ = 3</strong>
+              </div>
+            </div>
+            <p class="roots-note" id="rootsNote">
+              D = 64 &gt; 0 — парабола пересекает ось Ox в двух точках.
+            </p>
+
+            <details class="table-details" id="tableDetails">
+              <summary>
+                <span>Таблица значений</span>
+                <span class="table-range" id="tableRange">x от −2 до 4</span>
+              </summary>
+              <div class="table-wrap">
+                <table>
+                  <caption class="visually-hidden">
+                    Значения выбранной функции в точках вокруг вершины
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">x</th>
+                      <th scope="col">y = f(x)</th>
+                      <th scope="col">Отметка</th>
+                    </tr>
+                  </thead>
+                  <tbody id="valuesBody"></tbody>
+                </table>
+              </div>
+              <div class="value-check">
+                <div>
+                  <span class="value-check-label">Проверить точку</span>
+                  <span class="value-check-hint"
+                    >Подставьте любое значение x</span
+                  >
+                </div>
+                <div class="value-check-math">
+                  <span>f(</span>
+                  <label class="visually-hidden" for="customX"
+                    >Значение x</label
+                  >
+                  <input
+                    id="customX"
+                    type="number"
+                    step="any"
+                    value="0"
+                    inputmode="decimal"
+                  />
+                  <span>) =</span>
+                  <output id="customY" for="customX" aria-live="polite"
+                    >−6</output
+                  >
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <section
+            class="sidebar-section style-section"
+            id="styleSection"
+            aria-labelledby="style-title"
+          >
+            <div class="section-heading compact">
+              <div>
+                <p class="section-kicker">Оформление</p>
+                <h2 id="style-title">Стиль линии</h2>
+              </div>
+              <span class="style-function" id="styleFunctionLabel"
+                >y = 2x² − 4x − 6</span
+              >
+            </div>
+
+            <div class="style-row">
+              <span class="style-label">Цвет</span>
+              <div
+                class="color-palette"
+                id="colorPalette"
+                role="group"
+                aria-label="Цвет выбранной параболы"
+              ></div>
+            </div>
+            <div class="style-row">
+              <span class="style-label">Линия</span>
+              <div
+                class="segmented"
+                id="lineStyleGroup"
+                role="group"
+                aria-label="Стиль линии"
+              >
+                <button
+                  type="button"
+                  data-style="solid"
+                  aria-pressed="true"
+                  aria-label="Сплошная линия"
+                  title="Сплошная"
+                >
+                  <span class="line-sample solid"></span>
+                </button>
+                <button
+                  type="button"
+                  data-style="dashed"
+                  aria-pressed="false"
+                  aria-label="Пунктирная линия"
+                  title="Пунктирная"
+                >
+                  <span class="line-sample dashed"></span>
+                </button>
+                <button
+                  type="button"
+                  data-style="dotted"
+                  aria-pressed="false"
+                  aria-label="Точечная линия"
+                  title="Точечная"
+                >
+                  <span class="line-sample dotted"></span>
+                </button>
+              </div>
+            </div>
+            <div class="style-row">
+              <span class="style-label">Толщина</span>
+              <div
+                class="segmented width-segmented"
+                id="lineWidthGroup"
+                role="group"
+                aria-label="Толщина линии"
+              >
+                <button
+                  type="button"
+                  data-width="2"
+                  aria-pressed="false"
+                  aria-label="Тонкая линия"
+                  title="Тонкая"
+                >
+                  1
+                </button>
+                <button
+                  type="button"
+                  data-width="3"
+                  aria-pressed="true"
+                  aria-label="Средняя линия"
+                  title="Средняя"
+                >
+                  2
+                </button>
+                <button
+                  type="button"
+                  data-width="4"
+                  aria-pressed="false"
+                  aria-label="Толстая линия"
+                  title="Толстая"
+                >
+                  3
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="sidebar-section graph-settings"
+            aria-labelledby="settings-title"
+          >
+            <div class="section-heading compact">
+              <div>
+                <p class="section-kicker">Полотно</p>
+                <h2 id="settings-title">Вид графика</h2>
+              </div>
+            </div>
+
+            <div class="toggle-grid">
+              <label class="check"
+                ><input id="showGrid" type="checkbox" checked /><span
+                  class="check-box"
+                  aria-hidden="true"
+                ></span
+                ><span>Сетка</span></label
+              >
+              <label class="check"
+                ><input id="showAxes" type="checkbox" checked /><span
+                  class="check-box"
+                  aria-hidden="true"
+                ></span
+                ><span>Оси</span></label
+              >
+              <label class="check"
+                ><input id="showLabels" type="checkbox" checked /><span
+                  class="check-box"
+                  aria-hidden="true"
+                ></span
+                ><span>Подписи</span></label
+              >
+              <label class="check"
+                ><input id="showVertex" type="checkbox" checked /><span
+                  class="check-box"
+                  aria-hidden="true"
+                ></span
+                ><span>Вершина</span></label
+              >
+              <label class="check"
+                ><input id="showRoots" type="checkbox" checked /><span
+                  class="check-box"
+                  aria-hidden="true"
+                ></span
+                ><span>Корни</span></label
+              >
+              <label class="check"
+                ><input id="showSymmetry" type="checkbox" checked /><span
+                  class="check-box"
+                  aria-hidden="true"
+                ></span
+                ><span>Ось симметрии</span></label
+              >
+            </div>
+
+            <div class="view-buttons">
+              <button class="soft-button" id="fitView" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path
+                    d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Вписать
+              </button>
+              <button class="soft-button" id="resetView" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path
+                    d="M4 8a6 6 0 1 1 .6 4.7M4 3v5h5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Сбросить вид
+              </button>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <section class="graph-pane" aria-labelledby="graph-title">
+        <div class="graph-header">
+          <div class="graph-heading">
+            <div>
+              <p class="section-kicker">Интерактивное полотно</p>
+              <h2 id="graph-title">График</h2>
+            </div>
+            <span class="graph-subtitle" id="graphSubtitle">1 парабола</span>
+          </div>
+          <div
+            class="graph-toolbar"
+            role="group"
+            aria-label="Масштаб и положение графика"
+          >
+            <button
+              class="tool-button"
+              id="zoomOut"
+              type="button"
+              aria-label="Отдалить"
+              title="Отдалить"
+            >
+              −
+            </button>
+            <button
+              class="tool-button"
+              id="zoomIn"
+              type="button"
+              aria-label="Приблизить"
+              title="Приблизить"
+            >
+              +
+            </button>
+            <span class="tool-divider" aria-hidden="true"></span>
+            <button
+              class="tool-button tool-text"
+              id="fitViewTop"
+              type="button"
+              title="Вписать все параболы"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path
+                  d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Вписать
+            </button>
+            <button
+              class="tool-button"
+              id="resetViewTop"
+              type="button"
+              aria-label="Сбросить вид"
+              title="Сбросить вид"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path
+                  d="M4 8a6 6 0 1 1 .6 4.7M4 3v5h5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="graph-stage" id="graphStage">
+          <div class="graph-formula-pill" id="graphFormulaPill">
+            y = 2x² − 4x − 6
+          </div>
+          <svg
+            class="graph-svg"
+            id="graphSvg"
+            viewBox="0 0 1000 700"
+            role="application"
+            tabindex="0"
+            aria-label="Интерактивный график. Перетаскивайте для сдвига, используйте колесо для масштаба, стрелки для перемещения."
+          >
+            <defs>
+              <clipPath id="plotClip">
+                <rect id="plotClipRect" x="0" y="0" width="1000" height="700" />
+              </clipPath>
+            </defs>
+            <g id="gridLayer"></g>
+            <g id="axesLayer"></g>
+            <g id="functionLayer" clip-path="url(#plotClip)"></g>
+            <g id="symmetryLayer" clip-path="url(#plotClip)"></g>
+            <g id="pointLayer" clip-path="url(#plotClip)"></g>
+            <g id="labelsLayer"></g>
+            <g id="hoverLayer"></g>
+          </svg>
+
+          <div class="coord-readout" id="coordReadout">
+            <span>позиция курсора</span><b>x = 0 · y = 0</b>
+          </div>
+          <div class="empty-graph" id="emptyGraph" hidden>
+            <span class="empty-graph-icon" aria-hidden="true">＋</span>
+            <b>На полотне пока пусто</b>
+            <span>Добавьте параболу в панели управления.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
